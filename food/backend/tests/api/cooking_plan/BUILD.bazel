@@ -1,0 +1,57 @@
+load("//tools/python:rules.bzl", "python_test")
+
+python_test(
+    name = "test_cooking_plan_complex_scenarios",
+    srcs = ["test_cooking_plan_complex_scenarios.py"],
+    imports = ["../.."],
+    tags = [
+        "no-sandbox",
+        "requires-network",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core/errors:http_status",
+        "//food/backend/src/foodapp/features/cooking_plan:views",
+        "//food/backend/src/foodapp/features/eating_plan:domain",
+        "//food/backend/src/foodapp/features/eating_plan_integration:dtos",
+        "//food/backend/src/foodapp/features/eating_plan_integration:views",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products:dtos",
+        "//food/backend/src/foodapp/features/recipe_template_integration:dtos",
+        "//food/backend/src/foodapp/features/recipe_template_integration:views",
+        "//food/backend/src/foodapp/features/recipe_templates:domain",
+        "//food/backend/src/foodapp/features/units:domain",
+        "//food/backend/src/foodapp/features/users:dtos",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)
+
+python_test(
+    name = "test_cooking_plan_storage_locations",
+    srcs = ["test_cooking_plan_storage_locations.py"],
+    imports = ["../.."],
+    tags = [
+        "no-sandbox",
+        "requires-network",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core/errors:http_status",
+        "//food/backend/src/foodapp/features/cooking_plan:views",
+        "//food/backend/src/foodapp/features/eating_plan:domain",
+        "//food/backend/src/foodapp/features/eating_plan_integration:dtos",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products:dtos",
+        "//food/backend/src/foodapp/features/recipe_template_integration:dtos",
+        "//food/backend/src/foodapp/features/recipe_template_integration:views",
+        "//food/backend/src/foodapp/features/recipe_templates:domain",
+        "//food/backend/src/foodapp/features/storage_locations:domain",
+        "//food/backend/src/foodapp/features/units:domain",
+        "//food/backend/src/foodapp/features/users:dtos",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)

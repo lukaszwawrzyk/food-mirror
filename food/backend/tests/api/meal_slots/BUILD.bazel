@@ -1,0 +1,19 @@
+load("//tools/python:rules.bzl", "python_test")
+
+python_test(
+    name = "test_meal_slots_crud",
+    srcs = ["test_meal_slots_crud.py"],
+    imports = ["../.."],
+    tags = [
+        "no-sandbox",
+        "requires-network",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core/errors:http_status",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/meal_slots:dtos",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)

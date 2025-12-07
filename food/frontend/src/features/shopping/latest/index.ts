@@ -1,0 +1,1 @@
+export { ShoppingLatestListPage } from './ShoppingLatestListPage';

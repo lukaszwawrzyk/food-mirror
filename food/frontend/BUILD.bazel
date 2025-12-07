@@ -1,0 +1,245 @@
+load("@aspect_rules_js//js:defs.bzl", "js_library", "js_run_binary", "js_run_devserver", "js_test")
+load("@aspect_rules_ts//ts:defs.bzl", "ts_config")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+load("@npm//food/frontend:@hey-api/openapi-ts/package_json.bzl", openapi_ts_bin = "bin")
+load("@npm//food/frontend:@tanstack/router-cli/package_json.bzl", tsr_bin = "bin")
+load("@npm//food/frontend:tsconfig-to-swcconfig/package_json.bzl", tsconfig_to_swcconfig = "bin")
+load("@npm//food/frontend:vite/package_json.bzl", "bin")
+load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load", "oci_push")
+
+npm_link_all_packages()
+
+RUNTIME_DEPS = [
+    "//food/frontend/src:assets",
+    "//food/frontend/src",
+    "//food/frontend/public",
+    "index.html",
+    "package.json",
+    ":generate_routes",
+    ":copy_route_tree",
+    ":node_modules/react-dom",
+    ":node_modules/react",
+    ":node_modules/tailwindcss",
+    ":node_modules/@tanstack/react-table",
+    ":node_modules/@tanstack/react-router",
+    ":node_modules/@tanstack/react-router-devtools",
+    ":node_modules/@tanstack/react-query",
+    ":node_modules/@tanstack/react-query-persist-client",
+    ":node_modules/@dnd-kit/core",
+    ":node_modules/@dnd-kit/sortable",
+    ":node_modules/@dnd-kit/utilities",
+    ":node_modules/tw-animate-css",
+    ":node_modules/tailwind-merge",
+    ":node_modules/class-variance-authority",
+    ":node_modules/clsx",
+    ":node_modules/lucide-react",
+    ":node_modules/@radix-ui/react-avatar",
+    ":node_modules/@radix-ui/react-checkbox",
+    ":node_modules/@radix-ui/react-collapsible",
+    ":node_modules/@radix-ui/react-dialog",
+    ":node_modules/@radix-ui/react-dropdown-menu",
+    ":node_modules/@radix-ui/react-label",
+    ":node_modules/@radix-ui/react-popover",
+    ":node_modules/@radix-ui/react-scroll-area",
+    ":node_modules/@radix-ui/react-select",
+    ":node_modules/@radix-ui/react-separator",
+    ":node_modules/@radix-ui/react-slot",
+    ":node_modules/@radix-ui/react-switch",
+    ":node_modules/@radix-ui/react-tabs",
+    ":node_modules/@radix-ui/react-alert-dialog",
+    ":node_modules/@hookform/resolvers",
+    ":node_modules/cmdk",
+    ":node_modules/date-fns",
+    ":node_modules/react-day-picker",
+    ":node_modules/react-hook-form",
+    ":node_modules/sonner",
+    ":node_modules/idb-keyval",
+    ":node_modules/zod",
+]
+
+ts_config(
+    name = "tsconfig",
+    src = "tsconfig.json",
+    visibility = ["//visibility:public"],
+)
+
+# TanStack Router binary
+tsr_bin.tsr_binary(
+    name = "tsr_binary",
+)
+
+openapi_ts_bin.openapi_ts_binary(
+    name = "openapi_ts_binary",
+)
+
+# Generate TanStack Router route tree
+js_run_binary(
+    name = "generate_routes",
+    srcs = [
+        "index.html",
+        "package.json",
+        "tsr.config.json",
+        ":node_modules/@tanstack/router-cli",
+        "//food/frontend/src/routes",
+    ],
+    args = ["generate"],
+    chdir = package_name(),
+    out_dirs = ["generated"],
+    tool = ":tsr_binary",
+    visibility = ["//food/frontend:__subpackages__"],
+)
+
+genrule(
+    name = "openapi_json",
+    outs = ["openapi.json"],
+    cmd = "$(location //food/backend/src/foodapp/app:openapi_generator) $(OUTS)",
+    tools = ["//food/backend/src/foodapp/app:openapi_generator"],
+)
+
+js_run_binary(
+    name = "generate_openapi_client",
+    srcs = [
+        "openapi-ts.config.ts",
+        "package.json",
+        ":node_modules/@hey-api/openapi-ts",
+        ":node_modules/typescript",
+        ":openapi_json",
+    ],
+    chdir = package_name(),
+    env = {
+        "OPENAPI_TS_OUT": "generated_openapi",
+    },
+    mnemonic = "OpenApiTs",
+    out_dirs = ["generated_openapi"],
+    tool = ":openapi_ts_binary",
+    visibility = ["//food/frontend:__subpackages__"],
+)
+
+# Copy generated route tree to src directory for TypeScript compilation
+genrule(
+    name = "copy_route_tree",
+    srcs = [":generate_routes"],
+    outs = ["routeTree.gen.ts"],
+    cmd = "cp $(location :generate_routes)/routeTree.gen.ts $@ && sed -i.bak 's|\\.\\./src/routes|./routes|g' $@ && rm $@.bak",
+    visibility = ["//food/frontend:__subpackages__"],
+)
+
+tsconfig_to_swcconfig.t2s(
+    name = "write_swcrc",
+    srcs = ["tsconfig.json"],
+    args = [
+        "--filename",
+        "$(location tsconfig.json)",
+    ],
+    stdout = ".swcrc",
+    visibility = ["//food/frontend:__subpackages__"],
+)
+
+js_library(
+    name = "package_json",
+    srcs = ["package.json"],
+    visibility = ["//visibility:public"],
+    deps = [":node_modules/eslint-config-react-app"],
+)
+
+js_library(
+    name = "vite.config",
+    srcs = ["vite.config.mjs"],
+    data = [
+        ":node_modules/@tailwindcss/vite",
+        ":node_modules/@tanstack/router-plugin",
+        ":node_modules/@vitejs/plugin-react",
+        ":node_modules/vite-plugin-svgr",
+        ":node_modules/vitest",
+    ],
+    visibility = ["//food/frontend:__subpackages__"],
+)
+
+bin.vite_binary(
+    name = "vite",
+    chdir = package_name(),
+    data = ["vite.config"],
+)
+
+# Fast developer round-trip under ibazel
+js_run_devserver(
+    name = "start",
+    args = ["."],
+    data = RUNTIME_DEPS + ["vite.config"],
+    tool = ":vite",
+)
+
+# Create production release artifacts
+js_run_binary(
+    name = "build",
+    srcs = RUNTIME_DEPS,
+    args = ["build"],
+    mnemonic = "ViteBuild",
+    out_dirs = ["dist"],
+    tool = ":vite",
+)
+
+# Create tar from build output for Docker image
+genrule(
+    name = "dist_tar",
+    srcs = [":build"],
+    outs = ["dist.tar"],
+    cmd = """
+        BUILD_DIR=$$(dirname $(location :build))
+        OUT_TAR=$$(pwd)/$(location dist.tar)
+        cd $$BUILD_DIR/dist
+        tar -chf $$OUT_TAR --transform='s|^|usr/share/nginx/html/|' *
+    """,
+    tags = ["manual"],
+)
+
+# Hosts the production-bundled application in a web server
+bin.vite_binary(
+    name = "preview",
+    args = ["preview"],
+    chdir = package_name(),
+    data = [":build"],
+)
+
+# Just verify that the bundle produced "something reasonable" but doesn't verify it functions in a browser.
+js_test(
+    name = "build_smoke_test",
+    timeout = "short",
+    data = [":build"],
+    entry_point = "build_smoke_test.js",
+)
+
+oci_image(
+    name = "image",
+    base = "@nginx_debian_slim",
+    tags = ["manual"],
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    tars = [
+        "//food/frontend/deploy:nginx_config",
+        ":dist_tar",
+    ],
+)
+
+oci_load(
+    name = "image.load",
+    image = ":image",
+    repo_tags = ["git.torchi.cc/home/food-frontend"],
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+)
+
+oci_push(
+    name = "image.push",
+    image = ":image",
+    remote_tags = ["latest"],
+    repository = "git.torchi.cc/home/food-frontend",
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+)

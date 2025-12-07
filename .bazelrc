@@ -1,0 +1,33 @@
+import %workspace%/.aspect/bazelrc/bazel7.bazelrc
+import %workspace%/.aspect/bazelrc/convenience.bazelrc
+import %workspace%/.aspect/bazelrc/correctness.bazelrc
+import %workspace%/.aspect/bazelrc/debug.bazelrc
+import %workspace%/.aspect/bazelrc/java.bazelrc
+import %workspace%/.aspect/bazelrc/javascript.bazelrc
+import %workspace%/.aspect/bazelrc/performance.bazelrc
+
+common --enable_workspace
+
+common --java_runtime_version=remotejdk_21
+common --tool_java_runtime_version=remotejdk_21
+
+common --java_language_version=21
+common --tool_java_language_version=21
+
+build:release --workspace_status_command=./tools/workspace_status.sh
+build:release --stamp
+
+common --disk_cache=/tmp/bazel-disk-cache
+
+build:cwd --run_under=//tools:bazel-run
+run:cwd --run_under=//tools:bazel-run
+
+
+common --@aspect_rules_ts//ts:skipLibCheck=always
+
+build:docker --platforms=//:linux_amd64
+
+test --test_env=DOCKER_HOST
+test --test_env=TESTCONTAINERS_HOST_OVERRIDE
+test --test_env=TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE
+test --test_env=TESTCONTAINERS_RYUK_DISABLED

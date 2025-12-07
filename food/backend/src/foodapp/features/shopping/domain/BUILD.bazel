@@ -1,0 +1,85 @@
+load("//tools/python:rules.bzl", "python_library")
+
+python_library(
+    name = "__init__",
+    srcs = ["__init__.py"],
+    imports = ["../../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":date_range",
+        ":modifications",
+        ":shopping_list",
+        ":shopping_list_item_id",
+    ],
+)
+
+python_library(
+    name = "date_range",
+    srcs = ["date_range.py"],
+    imports = ["../../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core:base_model",
+        "//food/backend/src/foodapp/features/shopping:exceptions",
+        "@pip//pydantic",
+    ],
+)
+
+python_library(
+    name = "modifications",
+    srcs = ["modifications.py"],
+    imports = ["../../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":date_range",
+        ":shopping_list_item_id",
+        "//food/backend/src/foodapp/core:base_model",
+        "//food/backend/src/foodapp/features/shopping:exceptions",
+        "//food/backend/src/foodapp/features/units:domain",
+        "@pip//pydantic",
+    ],
+)
+
+python_library(
+    name = "shopping_list",
+    srcs = ["shopping_list.py"],
+    imports = ["../../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":date_range",
+        ":modifications",
+        ":shopping_list_item_id",
+        "//food/backend/src/foodapp/core:base_model",
+        "//food/backend/src/foodapp/features/eating_plan:eating_plan_ingredients",
+        "//food/backend/src/foodapp/features/shopping:exceptions",
+        "//food/backend/src/foodapp/features/units:domain",
+    ],
+)
+
+python_library(
+    name = "shopping_list_item_id",
+    srcs = ["shopping_list_item_id.py"],
+    imports = ["../../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core:base_model",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/shopping:exceptions",
+        "@pip//pydantic",
+    ],
+)

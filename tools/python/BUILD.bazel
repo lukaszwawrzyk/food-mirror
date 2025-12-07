@@ -1,0 +1,7 @@
+load("//tools/python:rules.bzl", "python_binary")
+
+python_binary(
+    name = "import_roots",
+    srcs = ["import_roots.py"],
+    visibility = ["//:__subpackages__"],
+)

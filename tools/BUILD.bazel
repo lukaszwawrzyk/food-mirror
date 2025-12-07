@@ -1,0 +1,13 @@
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("//tools/python:rules.bzl", "python_binary")
+
+sh_binary(
+    name = "bazel-run",
+    srcs = ["bazel-run.sh"],
+)
+
+python_binary(
+    name = "check",
+    srcs = ["check.py"],
+    visibility = ["//:__subpackages__"],
+)

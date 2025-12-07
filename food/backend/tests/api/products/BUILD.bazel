@@ -1,0 +1,96 @@
+load("//tools/python:rules.bzl", "python_test")
+
+python_test(
+    name = "test_products_lifecycle_and_listing",
+    srcs = ["test_products_lifecycle_and_listing.py"],
+    imports = ["../.."],
+    tags = [
+        "no-sandbox",
+        "requires-network",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core:query_models",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products:dtos",
+        "//food/backend/src/foodapp/features/products:queries",
+        "//food/backend/src/foodapp/features/products:views",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)
+
+python_test(
+    name = "test_products_archiving",
+    srcs = ["test_products_archiving.py"],
+    imports = ["../.."],
+    tags = [
+        "no-sandbox",
+        "requires-network",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core:query_models",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products:dtos",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)
+
+python_test(
+    name = "test_products_validation_and_errors",
+    srcs = ["test_products_validation_and_errors.py"],
+    imports = ["../.."],
+    tags = [
+        "no-sandbox",
+        "requires-network",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core/errors:error_response",
+        "//food/backend/src/foodapp/core/errors:http_status",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products:dtos",
+        "//food/backend/src/foodapp/features/products:views",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)
+
+# duplicate removed
+
+python_test(
+    name = "test_category_storage_location",
+    srcs = ["test_category_storage_location.py"],
+    imports = ["../.."],
+    tags = [
+        "no-sandbox",
+        "requires-network",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/features/products:dtos",
+        "//food/backend/src/foodapp/features/products:views",
+        "//food/backend/src/foodapp/features/storage_locations:domain",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)
+
+python_test(
+    name = "test_product_storage_location_override",
+    srcs = ["test_product_storage_location_override.py"],
+    imports = ["../.."],
+    tags = [
+        "no-sandbox",
+        "requires-network",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/storage_locations:domain",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)

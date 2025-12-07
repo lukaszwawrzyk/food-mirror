@@ -1,0 +1,51 @@
+load("//tools/python:rules.bzl", "python_library")
+
+python_library(
+    name = "domain_error",
+    srcs = ["domain_error.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [":http_status"],
+)
+
+python_library(
+    name = "error_response",
+    srcs = ["error_response.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = ["//food/backend/src/foodapp/core:base_model"],
+)
+
+python_library(
+    name = "exception_handler",
+    srcs = ["exception_handler.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":domain_error",
+        ":error_response",
+        ":http_status",
+        "//food/backend/src/foodapp/core:logging",
+        "@pip//fastapi",
+        "@pip//pydantic",
+    ],
+)
+
+python_library(
+    name = "http_status",
+    srcs = ["http_status.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+)

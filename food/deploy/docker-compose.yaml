@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: food
+      POSTGRES_PASSWORD: food
+      POSTGRES_DB: food_prod
+      TZ: UTC
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - /data/apps/food/pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U food -d food_prod -h 127.0.0.1 || exit 1"]
+      interval: 1s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    image: git.torchi.cc/home/food-backend:latest
+    restart: unless-stopped
+    environment:
+      ENV: prod
+      DATABASE_URL: postgresql+asyncpg://food:food@db:5432/food_prod
+      TZ: UTC
+      LOG_FILE_PATH: /var/log/food/backend/app.log
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - /data/apps/food/logs/backend:/var/log/food/backend
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python - <<'PY'\nimport sys,urllib.request\nfor p in ('/api/health',):\n  try:\n    with urllib.request.urlopen('http://127.0.0.1:8000'+p, timeout=3) as r:\n      if r.status < 400:\n        sys.exit(0)\n  except Exception:\n    pass\nsys.exit(1)\nPY"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    image: git.torchi.cc/home/food-frontend:latest
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Warsaw
+      BACKEND_HOST: backend
+      BACKEND_PORT: "8000"
+    ports:
+      - "6596:80"
+    depends_on:
+      backend:
+        condition: service_healthy

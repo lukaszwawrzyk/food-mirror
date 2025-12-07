@@ -1,0 +1,8 @@
+formatter:
+  type: basic
+  retain_line_breaks_single: true
+exclude:
+  - homelab/backup/config
+  - homelab/docker/apps/immich/configure.yaml
+  - homelab/docker/apps/immich/docker-compose-extras.yaml
+  - gazelle_python.yaml

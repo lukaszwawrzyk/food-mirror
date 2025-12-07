@@ -1,0 +1,15 @@
+load("//tools/python:rules.bzl", "python_library")
+
+# gazelle:exclude
+
+filegroup(
+    name = "versions",
+    srcs = glob(
+        ["*.py"],
+        allow_empty = True,
+    ),
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+)

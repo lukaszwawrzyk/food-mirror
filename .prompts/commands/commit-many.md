@@ -1,0 +1,2 @@
+Review current changes in worktree (both staged and unstaged). I want you to inspect all changes.
+Indentify if there are separate sets of changes (unrelated change of documentation, unrelated frontend and backend changes etc.) If these changes are logically different and can be easily separated, create separate commits for these sets of changes. If it is hard to separate them, make one commit, but describe all changes. For commit convention refer to @git.md

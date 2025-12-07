@@ -1,0 +1,17 @@
+load("//tools/python:rules.bzl", "python_library", "python_test")
+
+python_test(
+    name = "test_cooking_plan_domain_service",
+    srcs = ["test_cooking_plan_domain_service.py"],
+    imports = ["../../.."],
+    deps = [
+        "//food/backend/src/foodapp/features/cooking_plan:domain",
+        "//food/backend/src/foodapp/features/cooking_plan:domain_service",
+        "//food/backend/src/foodapp/features/eating_plan:domain",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/recipes:domain",
+        "//food/backend/src/foodapp/features/units:domain",
+        "//food/backend/src/foodapp/features/users:domain",
+    ],
+)

@@ -1,0 +1,47 @@
+alembic==1.16.5
+apscheduler==3.11.0
+asgi-lifespan==2.1.0
+asyncpg==0.30.0
+beautifulsoup4==4.13.4
+click==8.2.1
+email-validator==2.2.0
+fastapi==0.119.0
+fastapi-users[sqlalchemy]==14.0.1
+ffmpeg-python==0.2.0
+fpdf==1.7.2
+httpx[http2]==0.28.1
+langfuse==3.2.4
+markdownify==1.1.0
+matplotlib==3.10.3
+msgspec==0.19.0
+mutagen==1.47.0
+neo4j==5.28.1
+ollama==0.5.1
+openai-whisper==20240930
+pandas==2.3.0
+passlib[bcrypt]==1.7.4
+pdf2image==1.17.0
+pillow==11.2.1
+psycopg2-binary==2.9.10
+pydantic-settings==2.9.1
+pymupdf==1.26.0
+pytest==8.4.0
+pytest-asyncio==1.0.0
+python-multipart==0.0.20
+pyyaml==6.0.2
+rich==14.0.0
+qdrant_client==1.14.2
+seaborn==0.13.2
+selenium==4.32.0
+sentence-transformers==4.1.0
+sqlmodel==0.0.24
+greenlet==3.0.3
+testcontainers==4.10.0
+# Torch: use CUDA build on non-mac platforms, CPU build on mac arm64
+torch==2.7.0+cu128 ; platform_system != "Darwin" and platform_machine != "arm64"
+torch==2.7.0 ; platform_system == "Darwin" and platform_machine == "arm64"
+uvicorn[standard]==0.35.0
+ytmusicapi==1.10.3
+reportlab
+pygame
+-r smart-home/src/requirements_lock.txt

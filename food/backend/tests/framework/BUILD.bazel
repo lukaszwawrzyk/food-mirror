@@ -1,0 +1,33 @@
+load("//tools/python:rules.bzl", "python_library")
+
+python_library(
+    name = "api_client",
+    srcs = ["api_client.py"],
+    imports = [".."],
+    visibility = ["//food/backend/tests:__subpackages__"],
+    deps = [
+        "//food/backend/src/foodapp/core:base_model",
+        "@pip//httpx",
+        "@pip//pydantic",
+    ],
+)
+
+python_library(
+    name = "api_fixtures",
+    srcs = ["api_fixtures.py"],
+    imports = [".."],
+    visibility = ["//food/backend/tests:__subpackages__"],
+    deps = [
+        ":api_client",
+        "//food/backend/src/foodapp/app:create",
+        "//food/backend/src/foodapp/core:db",
+        "//food/backend/src/foodapp/core:settings",
+        "//food/backend/src/foodapp/features/users:dtos",
+        "@pip//asgi_lifespan",
+        "@pip//httpx",
+        "@pip//pytest",
+        "@pip//pytest_asyncio",
+        "@pip//sqlmodel",
+        "@pip//testcontainers",
+    ],
+)

@@ -1,0 +1,31 @@
+load("//tools/python:rules.bzl", "python_library", "python_test")
+
+# gazelle:python_root
+
+python_library(
+    name = "conftest",
+    testonly = True,
+    srcs = ["conftest.py"],
+    visibility = ["//food/backend/tests:__subpackages__"],
+    deps = ["//food/backend/tests/framework:api_fixtures"],
+)
+
+python_test(
+    name = "test_migrations",
+    srcs = ["test_migrations.py"],
+    data = [
+        "//food/backend/src/foodapp/alembic:alembic_runtime_deps",
+    ],
+    tags = [
+        "docker",
+        "no-sandbox",
+        "requires-network",
+    ],
+    deps = [
+        ":conftest",
+        "//food/backend/src/foodapp/alembic:workspace",
+        "@pip//alembic",
+        "@pip//pytest",
+        "@pip//testcontainers",
+    ],
+)

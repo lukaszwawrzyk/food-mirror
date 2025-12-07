@@ -1,0 +1,104 @@
+load("//tools/python:rules.bzl", "python_library")
+
+python_library(
+    name = "product_category_list_repository",
+    srcs = ["product_category_list_repository.py"],
+    imports = ["../../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":rows",
+        "//food/backend/src/foodapp/core:query_models",
+        "//food/backend/src/foodapp/features/product_categories:domain",
+        "//food/backend/src/foodapp/features/product_categories:rows",
+        "//food/backend/src/foodapp/features/products:queries",
+        "//food/backend/src/foodapp/features/products:views",
+        "//food/backend/src/foodapp/features/storage_locations:domain",
+        "@pip//sqlalchemy",
+    ],
+)
+
+python_library(
+    name = "product_list_repository",
+    srcs = ["product_list_repository.py"],
+    imports = ["../../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":rows",
+        ":unit_serialization",
+        "//food/backend/src/foodapp/core:query_models",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products:queries",
+        "@pip//sqlalchemy",
+    ],
+)
+
+python_library(
+    name = "products_repository",
+    srcs = ["products_repository.py"],
+    imports = ["../../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":rows",
+        ":unit_serialization",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products:exceptions",
+        "//food/backend/src/foodapp/features/storage_locations:domain",
+        "@pip//sqlalchemy",
+    ],
+)
+
+python_library(
+    name = "rows",
+    srcs = ["rows.py"],
+    imports = ["../../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "@pip//sqlalchemy",
+        "@pip//sqlmodel",
+    ],
+)
+
+python_library(
+    name = "unit_serialization",
+    srcs = ["unit_serialization.py"],
+    imports = ["../../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/units:domain",
+    ],
+)
+
+python_library(
+    name = "product_view_repository",
+    srcs = ["product_view_repository.py"],
+    imports = ["../../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":products_repository",
+        "//food/backend/src/foodapp/features/product_categories:domain",
+        "//food/backend/src/foodapp/features/product_categories:repository",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products:views",
+        "//food/backend/src/foodapp/features/storage_locations:domain",
+        "//food/backend/src/foodapp/features/storage_locations:repository",
+    ],
+)

@@ -1,0 +1,17 @@
+load("//tools/python:rules.bzl", "python_test")
+
+python_test(
+    name = "test_storage_locations",
+    srcs = ["test_storage_locations.py"],
+    imports = ["../.."],
+    tags = [
+        "no-sandbox",
+        "requires-network",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/features/storage_locations:domain",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)

@@ -1,0 +1,12 @@
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+
+js_library(
+    name = "routes",
+    srcs = glob(["**/*.tsx"]),
+    visibility = ["//food/frontend:__subpackages__"],
+)
+
+exports_files(
+    glob(["**/*.tsx"]),
+    visibility = ["//food/frontend:__pkg__"],
+)

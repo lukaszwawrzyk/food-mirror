@@ -1,0 +1,91 @@
+load("//tools/python:rules.bzl", "python_binary", "python_library")
+
+filegroup(
+    name = "alembic_runtime_deps",
+    srcs = [
+        "alembic.ini",
+        "env.py",
+        "script.py.mako",
+        "//food/backend/src/foodapp/alembic/versions",
+    ],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+)
+
+exports_files(
+    [
+        "alembic.ini",
+        "env.py",
+        "script.py.mako",
+    ],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+)
+
+python_binary(
+    name = "alembic",
+    srcs = ["alembic.py"],
+    data = [":alembic_runtime_deps"],
+    imports = ["../../.."],
+    tags = [
+        "no-sandbox",
+        "requires-network",
+    ],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":env",  # keep
+        ":workspace",
+        "//food/backend/src/foodapp/core:settings",
+        "@pip//alembic",
+        "@pip//testcontainers",
+    ],
+)
+
+python_library(
+    name = "env",
+    srcs = ["env.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core:settings",
+        "//food/backend/src/foodapp/features/cookidoo:rows",
+        "//food/backend/src/foodapp/features/cooking_sessions:rows",
+        "//food/backend/src/foodapp/features/eating_plan:rows",
+        "//food/backend/src/foodapp/features/meal_slots:rows",
+        "//food/backend/src/foodapp/features/product_categories:rows",
+        "//food/backend/src/foodapp/features/products/repositories:rows",
+        "//food/backend/src/foodapp/features/recipe_templates:rows",
+        "//food/backend/src/foodapp/features/recipes:rows",
+        "//food/backend/src/foodapp/features/shopping:rows",
+        "//food/backend/src/foodapp/features/shops:repository",
+        "//food/backend/src/foodapp/features/units:rows",
+        "//food/backend/src/foodapp/features/users:repository",
+        "@pip//alembic",
+        "@pip//sqlalchemy",
+        "@pip//sqlmodel",
+    ],
+)
+
+python_library(
+    name = "workspace",
+    srcs = ["workspace.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "@pip//alembic",
+        "@pip//psycopg2_binary",  # keep: needed for sync postgres connection
+    ],
+)

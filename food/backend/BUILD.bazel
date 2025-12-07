@@ -1,0 +1,53 @@
+load("@aspect_rules_py//py:defs.bzl", "py_image_layer")
+load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load", "oci_push")
+
+py_image_layer(
+    name = "layers",
+    binary = "//food/backend/src/foodapp/app:run",
+    tags = ["manual"],
+)
+
+oci_image(
+    name = "image",
+    base = "@python_slim",
+    cmd = [
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+    ],
+    entrypoint = ["/food/backend/src/foodapp/app/run"],
+    env = {
+        "PYTHONUNBUFFERED": "1",
+    },
+    exposed_ports = ["8000/tcp"],
+    tags = ["manual"],
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    tars = [
+        ":layers",
+    ],
+)
+
+oci_load(
+    name = "image.load",
+    image = ":image",
+    repo_tags = ["git.torchi.cc/home/food-backend"],
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+)
+
+oci_push(
+    name = "image.push",
+    image = ":image",
+    remote_tags = ["latest"],
+    repository = "git.torchi.cc/home/food-backend",
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+)

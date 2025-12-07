@@ -1,0 +1,69 @@
+load("//tools/python:rules.bzl", "python_library", "python_test")
+
+python_library(
+    name = "shopping_list_fixtures",
+    testonly = True,
+    srcs = ["shopping_list_fixtures.py"],
+    imports = ["../.."],
+    visibility = ["//food/backend/tests:__subpackages__"],
+    deps = [
+        "//food/backend/src/foodapp/features/eating_plan:eating_plan_ingredients",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/shopping/domain:date_range",
+        "//food/backend/src/foodapp/features/shopping/domain:modifications",
+        "//food/backend/src/foodapp/features/shopping/domain:shopping_list",
+        "//food/backend/src/foodapp/features/shopping/domain:shopping_list_item_id",
+        "//food/backend/src/foodapp/features/units:domain",
+    ],
+)
+
+python_test(
+    name = "test_shopping_list_modifications",
+    srcs = ["test_shopping_list_modifications.py"],
+    imports = ["../.."],
+    deps = [
+        ":shopping_list_fixtures",
+        "//food/backend/src/foodapp/features/shopping:exceptions",
+        "@pip//pytest",
+    ],
+)
+
+python_test(
+    name = "test_shopping_list_complex_scenarios",
+    srcs = ["test_shopping_list_complex_scenarios.py"],
+    imports = ["../.."],
+    deps = [
+        ":shopping_list_fixtures",
+        "//food/backend/src/foodapp/features/shopping/domain:shopping_list",
+    ],
+)
+
+python_test(
+    name = "test_shopping_list_creation",
+    srcs = ["test_shopping_list_creation.py"],
+    imports = ["../.."],
+    deps = [
+        ":shopping_list_fixtures",
+        "//food/backend/src/foodapp/features/shopping:exceptions",
+        "//food/backend/src/foodapp/features/shopping/domain:shopping_list",
+        "@pip//pytest",
+    ],
+)
+
+python_test(
+    name = "test_shopping_list_get_all_items",
+    srcs = ["test_shopping_list_get_all_items.py"],
+    imports = ["../.."],
+    deps = [":shopping_list_fixtures"],
+)
+
+python_test(
+    name = "test_shopping_list_item_modifications",
+    srcs = ["test_shopping_list_item_modifications.py"],
+    imports = ["../.."],
+    deps = [
+        ":shopping_list_fixtures",
+        "//food/backend/src/foodapp/features/shopping:exceptions",
+        "@pip//pytest",
+    ],
+)

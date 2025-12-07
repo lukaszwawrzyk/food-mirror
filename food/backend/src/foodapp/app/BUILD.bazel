@@ -1,0 +1,81 @@
+load("//tools/python:rules.bzl", "python_binary", "python_library")
+
+python_binary(
+    name = "run",
+    srcs = ["run.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend:__subpackages__",
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":app",  # keep: used as string
+        "@pip//uvicorn",
+    ],
+)
+
+python_library(
+    name = "app",
+    srcs = ["app.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":create",
+        "//food/backend/src/foodapp/core:settings",
+    ],
+)
+
+python_library(
+    name = "create",
+    srcs = ["create.py"],
+    data = [
+        "//food/backend/src/foodapp/alembic:alembic_runtime_deps",
+    ],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/alembic:workspace",
+        "//food/backend/src/foodapp/core:clock",
+        "//food/backend/src/foodapp/core:db",
+        "//food/backend/src/foodapp/core:logging",
+        "//food/backend/src/foodapp/core:settings",
+        "//food/backend/src/foodapp/core/errors:exception_handler",
+        "//food/backend/src/foodapp/features/cookidoo:api",
+        "//food/backend/src/foodapp/features/cooking_plan:api",
+        "//food/backend/src/foodapp/features/cooking_sessions:api",
+        "//food/backend/src/foodapp/features/eating_plan_integration:api",
+        "//food/backend/src/foodapp/features/meal_slots:api",
+        "//food/backend/src/foodapp/features/products:api",
+        "//food/backend/src/foodapp/features/recipe_template_integration:api",
+        "//food/backend/src/foodapp/features/recipes:api",
+        "//food/backend/src/foodapp/features/shopping:api",
+        "//food/backend/src/foodapp/features/shops:api",
+        "//food/backend/src/foodapp/features/storage_locations:api",
+        "//food/backend/src/foodapp/features/units:api",
+        "//food/backend/src/foodapp/features/users:api",
+        "@pip//alembic",
+        "@pip//fastapi",
+    ],
+)
+
+python_binary(
+    name = "openapi_generator",
+    srcs = ["openapi_generator.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+        "//food/frontend:__subpackages__",
+    ],
+    deps = [
+        ":create",
+        "//food/backend/src/foodapp/core:settings",
+    ],
+)

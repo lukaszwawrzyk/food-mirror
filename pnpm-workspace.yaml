@@ -1,0 +1,4 @@
+packages:
+  - food/frontend
+  - motivate/frontend
+  - food/e2e

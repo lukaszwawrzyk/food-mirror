@@ -1,0 +1,54 @@
+services:
+  food-e2e-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: food
+      PGDATA: /var/lib/postgresql/18/docker
+    ports:
+      - "5544:5432"
+    volumes:
+      - food-e2e-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 1s
+      timeout: 5s
+      retries: 20
+
+  food-e2e-backend:
+    image: git.torchi.cc/home/food-backend:latest
+    depends_on:
+      food-e2e-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@food-e2e-db:5432/food
+      AUTH_SECRET_KEY: e2e-secret-key
+      CORS_ORIGINS: '["http://localhost:16173"]'
+      ENV: test
+    ports:
+      - "18020:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python - <<'PY'\nimport sys,urllib.request\ntry:\n  with urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3) as r:\n    sys.exit(0 if r.status < 400 else 1)\nexcept Exception:\n  sys.exit(1)\nPY"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  food-e2e-frontend:
+    image: git.torchi.cc/home/food-frontend:latest
+    depends_on:
+      food-e2e-backend:
+        condition: service_healthy
+    environment:
+      BACKEND_HOST: food-e2e-backend
+      BACKEND_PORT: 8000
+    ports:
+      - "16173:80"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost || exit 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  food-e2e-postgres:

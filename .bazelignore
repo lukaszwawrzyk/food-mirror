@@ -1,0 +1,6 @@
+out/
+food/.venv/
+.venv/
+node_modules/
+food/frontend/node_modules/
+food/e2e/node_modules/

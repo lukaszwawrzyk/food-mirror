@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+
+import argparse
+import os
+import platform
+import subprocess
+import sys
+from pathlib import Path
+from typing import Optional, Callable
+
+
+class ArgumentParserError(Exception):
+    pass
+
+
+class NonExitingArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ArgumentParserError(message)
+
+
+class BazelWrapper:
+    def __init__(self):
+        self.repo_root = Path(__file__).resolve().parent.parent
+
+    def get_env(self) -> dict:
+        PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        env = os.environ.copy()
+        if platform.system() != "Windows" and False:  # for now disabled, seems like defaults are good
+            env["PATH"] = PATH
+        return env
+
+    def run_gazelle(self) -> None:
+        result = subprocess.run(
+            [os.environ["BAZEL_REAL"], "run", "//:gazelle"], env=self.get_env(), capture_output=True, text=True
+        )
+        if result.returncode != 0:
+            print("Warning: gazelle failed, continuing with original command", file=sys.stderr)
+            if result.stdout:
+                print("gazelle stdout:", result.stdout, file=sys.stderr)
+            if result.stderr:
+                print("gazelle stderr:", result.stderr, file=sys.stderr)
+
+    def should_run_gazelle(self, args: list[str]) -> bool:
+        if len(args) < 2:
+            return False
+
+        for arg in args:
+            if "gazelle" in arg:
+                return False
+
+        for command in ["build", "test", "run"]:
+            if command in args:
+                return True
+        return False
+
+    def run_bazel(self, args: list[str]) -> None:
+        if self.should_run_gazelle(args):
+            self.run_gazelle()
+
+        os.execve(os.environ["BAZEL_REAL"], args, self.get_env())
+
+    def handle_format(self, args: argparse.Namespace) -> None:
+        binary_target = "//tools/format:format.check" if args.test else "//tools/format:format"
+
+        bazel_args = ["bazel", "run", binary_target]
+        if not args.all:
+            if not args.targets:
+                print("No files to format")
+                sys.exit(0)
+            else:
+                bazel_args.extend(args.targets)
+
+        self.run_bazel(bazel_args)
+
+    def handle_lint(self, args: argparse.Namespace) -> None:
+        lint_args = []
+
+        if args.test:
+            lint_args.append("--fail-on-violation")
+        if args.fix:
+            lint_args.append("--fix")
+
+        if args.targets:
+            lint_args.extend(args.targets)
+        else:
+            lint_args.append("//...")
+
+        binary = self.repo_root / "tools/lint/run.sh"
+        os.execv(binary, [str(binary)] + lint_args)
+
+    def create_parser(self) -> NonExitingArgumentParser:
+        parser = NonExitingArgumentParser(
+            description="Bazel wrapper with additional development commands", prog="bazel"
+        )
+
+        subparsers = parser.add_subparsers(dest="command", help="Available commands")
+
+        # Format subcommand
+        format_parser = subparsers.add_parser("format", help="Format code")
+        format_parser.add_argument("--test", action="store_true", help="Check formatting without making changes")
+        format_parser.add_argument("--all", action="store_true", help="Format all files")
+        format_parser.add_argument("targets", nargs="*", help="Files or targets to format")
+        format_parser.set_defaults(func=self.handle_format)
+
+        # Lint subcommand
+        lint_parser = subparsers.add_parser("lint", help="Lint code")
+        lint_group = lint_parser.add_mutually_exclusive_group()
+        lint_group.add_argument("--test", action="store_true", help="Fail on violations")
+        lint_group.add_argument("--fix", action="store_true", help="Auto-fix violations where possible")
+        lint_parser.add_argument("targets", nargs="*", help="Additional arguments or targets")
+        lint_parser.set_defaults(func=self.handle_lint)
+
+        return parser
+
+    def run(self, argv: list[str]) -> None:
+        parser = self.create_parser()
+
+        try:
+            args, unknown = parser.parse_known_args(argv[1:])
+
+            if args.command:
+                if unknown:
+                    args.targets.extend(unknown)
+                args.func(args)
+            else:
+                self.run_bazel(argv)
+
+        except ArgumentParserError:
+            # Parsing failed (e.g., unknown command, bad arguments), fallback to bazel
+            self.run_bazel(argv)
+
+
+def main():
+    BazelWrapper().run(sys.argv)
+
+
+if __name__ == "__main__":
+    main()

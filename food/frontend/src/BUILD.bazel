@@ -1,0 +1,105 @@
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
+load("//food/frontend:defs.bzl", "ASSET_PATTERNS", "SRC_PATTERNS", "TEST_PATTERNS", "TRANSPILER")
+load("//tools/js:vitest.bzl", "vitest")
+load("//tools/lint:linters.bzl", "eslint_test")
+
+js_library(
+    name = "assets",
+    srcs = glob(ASSET_PATTERNS),
+    visibility = ["//food/frontend:__subpackages__"],
+)
+
+ts_project(
+    name = "src",
+    srcs = glob(
+        include = SRC_PATTERNS,
+        allow_empty = True,
+        exclude = TEST_PATTERNS,
+    ) + [
+        "//food/frontend/src/routes",
+    ],
+    data = [
+        ":assets",
+    ],
+    declaration = True,
+    resolve_json_module = True,
+    transpiler = TRANSPILER,
+    tsconfig = "//food/frontend:tsconfig",
+    visibility = ["//food/frontend:__subpackages__"],
+    deps = [
+        "//food/frontend:node_modules/@dnd-kit/core",
+        "//food/frontend:node_modules/@dnd-kit/sortable",
+        "//food/frontend:node_modules/@dnd-kit/utilities",
+        "//food/frontend:node_modules/@hookform/resolvers",
+        "//food/frontend:node_modules/@radix-ui/react-alert-dialog",
+        "//food/frontend:node_modules/@radix-ui/react-avatar",
+        "//food/frontend:node_modules/@radix-ui/react-checkbox",
+        "//food/frontend:node_modules/@radix-ui/react-collapsible",
+        "//food/frontend:node_modules/@radix-ui/react-dialog",
+        "//food/frontend:node_modules/@radix-ui/react-dropdown-menu",
+        "//food/frontend:node_modules/@radix-ui/react-label",
+        "//food/frontend:node_modules/@radix-ui/react-popover",
+        "//food/frontend:node_modules/@radix-ui/react-scroll-area",
+        "//food/frontend:node_modules/@radix-ui/react-select",
+        "//food/frontend:node_modules/@radix-ui/react-separator",
+        "//food/frontend:node_modules/@radix-ui/react-slot",
+        "//food/frontend:node_modules/@radix-ui/react-switch",
+        "//food/frontend:node_modules/@radix-ui/react-tabs",
+        "//food/frontend:node_modules/@tanstack/react-query",
+        "//food/frontend:node_modules/@tanstack/react-query-persist-client",
+        "//food/frontend:node_modules/@tanstack/react-router",
+        "//food/frontend:node_modules/@tanstack/react-router-devtools",
+        "//food/frontend:node_modules/@tanstack/react-table",
+        "//food/frontend:node_modules/@types/react",
+        "//food/frontend:node_modules/class-variance-authority",
+        "//food/frontend:node_modules/clsx",
+        "//food/frontend:node_modules/cmdk",
+        "//food/frontend:node_modules/date-fns",
+        "//food/frontend:node_modules/idb-keyval",
+        "//food/frontend:node_modules/lucide-react",
+        "//food/frontend:node_modules/react",
+        "//food/frontend:node_modules/react-day-picker",
+        "//food/frontend:node_modules/react-dom",
+        "//food/frontend:node_modules/react-hook-form",
+        "//food/frontend:node_modules/sonner",
+        "//food/frontend:node_modules/tailwind-merge",
+        "//food/frontend:node_modules/tailwindcss",
+        "//food/frontend:node_modules/tw-animate-css",
+        "//food/frontend:node_modules/zod",
+    ],
+)
+
+ts_project(
+    name = "test_lib",
+    srcs = glob(
+        TEST_PATTERNS,
+        allow_empty = True,
+    ),
+    declaration = True,
+    resolve_json_module = True,
+    transpiler = TRANSPILER,
+    tsconfig = "//food/frontend:tsconfig",
+    deps = [
+        ":src",
+        "//food/frontend:node_modules/@testing-library/jest-dom",
+        "//food/frontend:node_modules/@testing-library/react",
+        "//food/frontend:node_modules/@types/jest",
+        "//food/frontend:node_modules/vitest",
+    ],
+)
+
+vitest(
+    name = "test",
+    size = "small",
+    config = "//food/frontend:vite.config",
+    deps = [":test_lib"],
+)
+
+# Test that fails if eslint exits non-zero
+# Remove the `eslint-disable-next-line` line from index.tsx to see this test fail.
+eslint_test(
+    name = "lint",
+    timeout = "short",
+    srcs = [":src"],
+)

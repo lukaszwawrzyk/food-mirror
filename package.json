@@ -1,0 +1,36 @@
+{
+    "// To install dependencies with Bazel-managed pnpm, run": "./tools/pnpm install",
+    "private": true,
+    "devDependencies": {
+        "@eslint/js": "^9.36.0",
+        "@typescript-eslint/eslint-plugin": "^8.44.1",
+        "@typescript-eslint/parser": "^8.44.1",
+        "@typescript-eslint/types": "^8.44.1",
+        "eslint": "^9.36.0",
+        "eslint-plugin-react-hooks": "^5.2.0",
+        "eslint-plugin-react-refresh": "^0.4.22",
+        "globals": "^16.4.0",
+        "jsdom": "^27.0.0",
+        "typescript-eslint": "^8.44.1",
+        "vitest": "^3.2.4"
+    },
+    "pnpm": {
+        "onlyBuiltDependencies": [],
+        "//packageExtensions": "Fix missing dependencies in npm packages, see https://pnpm.io/package_json#pnpmpackageextensions",
+        "packageExtensions": {
+            "eslint-config-next": {
+                "peerDependencies": {
+                    "next": "*"
+                }
+            },
+            "postcss-loader": {
+                "peerDependencies": {
+                    "postcss-flexbugs-fixes": "*",
+                    "postcss-preset-env": "*",
+                    "postcss-normalize": "*"
+                }
+            }
+        }
+    },
+    "packageManager": "pnpm@10.14.0+sha512.ad27a79641b49c3e481a16a805baa71817a04bbe06a38d17e60e2eaee83f6a146c6a688125f5792e48dd5ba30e7da52a5cda4c3992b9ccf333f9ce223af84748"
+}

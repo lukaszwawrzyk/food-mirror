@@ -1,0 +1,15 @@
+project_excludes = [
+    "bazel-bin",
+    "bazel-out",
+    "bazel-testlogs",
+    "bazel-monorepo",
+    "**/*venv/**",
+]
+
+search_path = [
+    "food/backend/tests",
+    "food/backend/src",
+    "."
+]
+
+python_version = "3.12"

@@ -1,0 +1,20 @@
+load("//tools/python:rules.bzl", "python_test")
+
+python_test(
+    name = "test_recipe_templates_crud",
+    srcs = ["test_recipe_templates_crud.py"],
+    imports = ["../.."],
+    deps = [
+        "//food/backend/src/foodapp/core/errors:http_status",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products:dtos",
+        "//food/backend/src/foodapp/features/recipe_template_integration:dtos",
+        "//food/backend/src/foodapp/features/recipe_template_integration:views",
+        "//food/backend/src/foodapp/features/recipe_templates:domain",
+        "//food/backend/src/foodapp/features/units:domain",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)

@@ -1,0 +1,18 @@
+load("@aspect_bazel_lib//lib:tar.bzl", "tar")
+load("//tools/util:tar.bzl", "mtree_file")
+
+mtree_file(
+    name = "mtree",
+    src = "nginx.conf",
+    package_file = "etc/nginx/templates/default.conf.template",
+)
+
+tar(
+    name = "nginx_config",
+    srcs = [
+        "nginx.conf",
+    ],
+    out = "nginx_conf.tar",
+    mtree = ":mtree",
+    visibility = ["//food/frontend:__subpackages__"],
+)

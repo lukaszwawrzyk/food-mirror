@@ -1,0 +1,132 @@
+load("//tools/python:rules.bzl", "python_library")
+
+python_library(
+    name = "views",
+    srcs = ["views.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core:base_model",
+        "//food/backend/src/foodapp/core:image_models",
+        "//food/backend/src/foodapp/core:query_models",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products:views",
+        "//food/backend/src/foodapp/features/recipe_templates:domain",
+        "//food/backend/src/foodapp/features/units:domain",
+    ],
+)
+
+python_library(
+    name = "view_repository",
+    srcs = ["view_repository.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":views",
+        "//food/backend/src/foodapp/core:image_models",
+        "//food/backend/src/foodapp/core:query_models",
+        "//food/backend/src/foodapp/features/cookidoo:repository",
+        "//food/backend/src/foodapp/features/cooking_sessions:rows",
+        "//food/backend/src/foodapp/features/eating_plan:rows",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products/repositories:product_view_repository",
+        "//food/backend/src/foodapp/features/products/repositories:rows",
+        "//food/backend/src/foodapp/features/recipe_templates:domain",
+        "//food/backend/src/foodapp/features/recipe_templates:queries",
+        "//food/backend/src/foodapp/features/recipe_templates:rows",
+        "//food/backend/src/foodapp/features/recipes:rows",
+        "//food/backend/src/foodapp/features/units:domain",
+        "@pip//sqlalchemy",
+    ],
+)
+
+python_library(
+    name = "service",
+    srcs = ["service.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/features/cookidoo:service",
+        "//food/backend/src/foodapp/features/recipe_templates:commands",
+        "//food/backend/src/foodapp/features/recipe_templates:domain",
+        "//food/backend/src/foodapp/features/recipe_templates:service",
+    ],
+)
+
+python_library(
+    name = "dtos",
+    srcs = ["dtos.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core:base_model",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/recipe_templates:commands",
+        "//food/backend/src/foodapp/features/recipe_templates:domain",
+        "@pip//pydantic",
+    ],
+)
+
+python_library(
+    name = "wiring",
+    srcs = ["wiring.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":service",
+        ":view_repository",
+        "//food/backend/src/foodapp/features/cookidoo:wiring",
+        "//food/backend/src/foodapp/features/products:wiring",
+        "//food/backend/src/foodapp/features/recipe_templates:wiring",
+        "@pip//sqlalchemy",
+    ],
+)
+
+python_library(
+    name = "api",
+    srcs = ["api.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":dtos",
+        ":views",
+        ":wiring",
+        "//food/backend/src/foodapp/core:db",
+        "//food/backend/src/foodapp/core:query_models",
+        "//food/backend/src/foodapp/core/errors:http_status",
+        "//food/backend/src/foodapp/features/cookidoo:api",
+        "//food/backend/src/foodapp/features/cookidoo:wiring",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/products:api",
+        "//food/backend/src/foodapp/features/products:domain",
+        "//food/backend/src/foodapp/features/products:wiring",
+        "//food/backend/src/foodapp/features/recipe_templates:api",
+        "//food/backend/src/foodapp/features/recipe_templates:domain",
+        "//food/backend/src/foodapp/features/recipe_templates:exceptions",
+        "//food/backend/src/foodapp/features/recipe_templates:queries",
+        "//food/backend/src/foodapp/features/recipe_templates:wiring",
+        "//food/backend/src/foodapp/features/users:dependencies",
+        "@pip//fastapi",
+        "@pip//sqlalchemy",
+    ],
+)

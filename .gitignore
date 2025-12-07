@@ -1,0 +1,31 @@
+.idea/
+*.iml
+*.venv/
+bazel-monorepo*
+bazel-out
+bazel-testlogs
+bazel-bin
+.ruff_cache/
+.ijwb/
+__pycache__/
+out/
+.metals/
+.env
+node_modules/
+
+# Frontend build artifacts
+dist/
+build/
+coverage/
+# Playwright artifacts
+playwright-report/
+test-results/
+blob-report/
+# OS and logs
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.pytest_cache/
+.tanstack/

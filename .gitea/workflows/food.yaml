@@ -1,0 +1,95 @@
+name: Food
+run-name: Food CI - ${{ gitea.actor }}
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - food/**
+      - .gitea/workflows/food.yaml
+
+concurrency:
+  group: food-${{ gitea.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Install Bazelisk
+        run: |
+          curl -L -o bazelisk https://github.com/bazelbuild/bazelisk/releases/download/v1.21.0/bazelisk-linux-amd64
+          chmod +x bazelisk
+          sudo mv bazelisk /usr/local/bin/bazel
+      - name: Prepare Cache Directories
+        run: |
+          mkdir -p /root/.cache/bazelisk
+          mkdir -p /root/.cache/bazel-disk
+          mkdir -p /root/.cache/bazel-repo
+      - uses: https://github.com/bazel-contrib/setup-bazel@0.15.0
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ gitea.workflow }}
+          repository-cache: true
+          external-cache: true
+      - name: Run checks
+        run: ./food/check.sh --all --detailed
+
+  deploy:
+    needs: validate
+    runs-on: ubuntu-latest
+    if: ${{ gitea.ref == 'refs/heads/main' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Install Bazelisk
+        run: |
+          curl -L -o bazelisk https://github.com/bazelbuild/bazelisk/releases/download/v1.21.0/bazelisk-linux-amd64
+          chmod +x bazelisk
+          sudo mv bazelisk /usr/local/bin/bazel
+      - name: Prepare Cache Directories
+        run: |
+          mkdir -p /root/.cache/bazelisk
+          mkdir -p /root/.cache/bazel-disk
+          mkdir -p /root/.cache/bazel-repo
+      - uses: https://github.com/bazel-contrib/setup-bazel@0.15.0
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ gitea.workflow }}
+          repository-cache: true
+          external-cache: true
+      - name: Install deployment tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ansible openssh-client
+      - name: Configure registry auth
+        env:
+          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: |
+          echo "$REGISTRY_PASSWORD" | docker login git.torchi.cc -u "$REGISTRY_USERNAME" --password-stdin
+      - name: Configure SSH for Ansible
+        env:
+          HOMELAB_SSH_KEY: ${{ secrets.HOMELAB_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$HOMELAB_SSH_KEY" > ~/.ssh/food_deploy_key
+          chmod 600 ~/.ssh/food_deploy_key
+          ssh-keyscan -H 10.0.0.65 >> ~/.ssh/known_hosts
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/food_deploy_key
+      - name: Deploy
+        env:
+          ANSIBLE_HOST_KEY_CHECKING: "false"
+          ANSIBLE_PRIVATE_KEY_FILE: ~/.ssh/food_deploy_key
+        run: ./food/deploy/local.sh

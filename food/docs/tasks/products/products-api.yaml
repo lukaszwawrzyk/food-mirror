@@ -1,0 +1,323 @@
+openapi: 3.1.0
+info:
+  title: Food – Products & Categories
+  version: 0.1.0
+
+paths:
+  /api/products:
+    get:
+      tags: [products]
+      summary: List Products
+      parameters:
+        - name: page
+          in: query
+          schema: {type: integer}
+        - name: page_size
+          in: query
+          schema: {type: integer}
+        - name: sort_by
+          in: query
+          schema: {$ref: "#/components/schemas/ProductSortBy"}
+        - name: sort_order
+          in: query
+          schema: {$ref: "#/components/schemas/SortingOrder"}
+        - name: query
+          in: query
+          schema: {type: string, nullable: true}
+        - name: category_id
+          in: query
+          schema:
+            type: array
+            items: {type: string, format: uuid}
+        - name: include_archived
+          in: query
+          schema: {type: boolean}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Paginated_ProductView_"}
+    post:
+      tags: [products]
+      summary: Create Product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CreateProductRequest"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ProductView"}
+
+  /api/products/{product_id}:
+    get:
+      tags: [products]
+      summary: Get Product
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ProductView"}
+    patch:
+      tags: [products]
+      summary: Update Product
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/UpdateProductRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ProductView"}
+    delete:
+      tags: [products]
+      summary: Delete Product
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "204": {description: No Content}
+
+  /api/products/{product_id}/archive:
+    post:
+      tags: [products]
+      summary: Archive Product
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ProductView"}
+
+  /api/products/{product_id}/unarchive:
+    post:
+      tags: [products]
+      summary: Unarchive Product
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ProductView"}
+
+  /api/products/categories:
+    get:
+      tags: [products]
+      summary: List Categories
+      parameters:
+        - name: page
+          in: query
+          schema: {type: integer}
+        - name: page_size
+          in: query
+          schema: {type: integer}
+        - name: query
+          in: query
+          schema: {type: string, nullable: true}
+        - name: with_counts
+          in: query
+          schema: {type: boolean}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Paginated_ProductCategoryView_"}
+    post:
+      tags: [products]
+      summary: Create Category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CreateProductCategoryRequest"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ProductCategoryView"}
+
+  /api/products/categories/{category_id}:
+    get:
+      tags: [products]
+      summary: Get Category
+      parameters:
+        - name: category_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: with_counts
+          in: query
+          schema: {type: boolean}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ProductCategoryView"}
+    patch:
+      tags: [products]
+      summary: Update Category
+      parameters:
+        - name: category_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/UpdateProductCategoryRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ProductCategoryView"}
+    delete:
+      tags: [products]
+      summary: Delete Category
+      parameters:
+        - name: category_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "204": {description: No Content}
+
+components:
+  schemas:
+    ProductSortBy:
+      type: string
+      enum: [name, kcal, protein, fat, carbs]
+    SortingOrder:
+      type: string
+      enum: [asc, desc]
+
+    Pagination:
+      type: object
+      required: [page, pageSize, total]
+      properties:
+        page: {type: integer}
+        pageSize: {type: integer}
+        total: {type: integer}
+
+    Paginated_ProductView_:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/ProductView"}
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    Paginated_ProductCategoryView_:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/ProductCategoryView"}
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    Nutrients-Input:
+      type: object
+      required: [kcal, protein, fat, carbs]
+      properties:
+        kcal: {type: integer}
+        protein:
+          anyOf: [{type: number}, {type: string}]
+        fat:
+          anyOf: [{type: number}, {type: string}]
+        carbs:
+          anyOf: [{type: number}, {type: string}]
+
+    Nutrients-Output:
+      type: object
+      required: [kcal, protein, fat, carbs]
+      properties:
+        kcal: {type: integer}
+        protein: {type: string}
+        fat: {type: string}
+        carbs: {type: string}
+
+    CreateProductRequest:
+      type: object
+      required: [name, nutrients]
+      properties:
+        name: {type: string}
+        categoryId: {type: string, format: uuid, nullable: true}
+        nutrients: {$ref: "#/components/schemas/Nutrients-Input"}
+
+    UpdateProductRequest:
+      type: object
+      properties:
+        name: {type: string, nullable: true}
+        categoryId: {type: string, format: uuid, nullable: true}
+        nutrients:
+          anyOf:
+            - {$ref: "#/components/schemas/Nutrients-Input"}
+            - {type: "null",}
+
+    ProductView:
+      type: object
+      required: [id, name, nutrients, isArchived]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        categoryId: {type: string, format: uuid, nullable: true}
+        nutrients: {$ref: "#/components/schemas/Nutrients-Output"}
+        isArchived: {type: boolean}
+
+    CreateProductCategoryRequest:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}
+
+    UpdateProductCategoryRequest:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}
+
+    ProductCategoryView:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        productCount: {type: integer, nullable: true}

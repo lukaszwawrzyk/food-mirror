@@ -1,0 +1,197 @@
+load("//tools/python:rules.bzl", "python_library")
+
+python_library(
+    name = "domain",
+    srcs = ["domain.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core:base_model",
+        "//food/backend/src/foodapp/core:typed_uuid",
+        "@pip//email_validator",  # keep: used for EmailStr
+        "@pip//pydantic",
+    ],
+)
+
+python_library(
+    name = "commands",
+    srcs = ["commands.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":domain",
+        "//food/backend/src/foodapp/core:base_model",
+        "@pip//pydantic",
+    ],
+)
+
+python_library(
+    name = "config",
+    srcs = ["config.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+)
+
+python_library(
+    name = "dtos",
+    srcs = ["dtos.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":commands",
+        ":domain",
+        "//food/backend/src/foodapp/core:base_model",
+        "@pip//pydantic",
+    ],
+)
+
+python_library(
+    name = "exceptions",
+    srcs = ["exceptions.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core/errors:domain_error",
+        "//food/backend/src/foodapp/core/errors:http_status",
+    ],
+)
+
+python_library(
+    name = "avatar",
+    srcs = ["avatar.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":domain",
+        ":exceptions",
+        "@pip//pillow",
+    ],
+)
+
+python_library(
+    name = "tokens",
+    srcs = ["tokens.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":config",
+        ":domain",
+        ":exceptions",
+        "//food/backend/src/foodapp/core:clock",
+        "@pip//fastapi_users",
+    ],
+)
+
+python_library(
+    name = "repository",
+    srcs = ["repository.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":domain",
+        "@pip//fastapi_users",
+        "@pip//sqlalchemy",
+        "@pip//sqlmodel",
+    ],
+)
+
+python_library(
+    name = "manager",
+    srcs = ["manager.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":config",
+        ":repository",
+        "@pip//fastapi_users",
+    ],
+)
+
+python_library(
+    name = "service",
+    srcs = ["service.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":avatar",
+        ":commands",
+        ":config",
+        ":domain",
+        ":exceptions",
+        ":manager",
+        ":repository",
+        ":tokens",
+        "//food/backend/src/foodapp/core:clock",
+        "@pip//fastapi_users",
+    ],
+)
+
+python_library(
+    name = "dependencies",
+    srcs = ["dependencies.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":config",
+        ":domain",
+        ":manager",
+        ":repository",
+        ":service",
+        ":tokens",
+        "//food/backend/src/foodapp/core:clock",
+        "//food/backend/src/foodapp/core:db",
+        "//food/backend/src/foodapp/core:settings",
+        "@pip//fastapi",
+        "@pip//sqlalchemy",
+    ],
+)
+
+python_library(
+    name = "api",
+    srcs = ["api.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":dependencies",
+        ":domain",
+        ":dtos",
+        ":exceptions",
+        "@pip//fastapi",
+    ],
+)

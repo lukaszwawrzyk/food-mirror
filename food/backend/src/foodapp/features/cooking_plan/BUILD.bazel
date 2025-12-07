@@ -1,0 +1,115 @@
+load("//tools/python:rules.bzl", "python_library")
+
+python_library(
+    name = "api",
+    srcs = ["api.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":views",
+        ":wiring",
+        "//food/backend/src/foodapp/features/eating_plan:api",
+        "//food/backend/src/foodapp/features/eating_plan:wiring",
+        "//food/backend/src/foodapp/features/recipes:api",
+        "//food/backend/src/foodapp/features/recipes:wiring",
+        "//food/backend/src/foodapp/features/users:dependencies",
+        "@pip//fastapi",
+    ],
+)
+
+python_library(
+    name = "domain",
+    srcs = ["domain.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core:base_model",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/recipes:domain",
+    ],
+)
+
+python_library(
+    name = "domain_service",
+    srcs = ["domain_service.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":domain",
+        "//food/backend/src/foodapp/features/eating_plan:domain",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/recipes:domain",
+    ],
+)
+
+python_library(
+    name = "service",
+    srcs = ["service.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":domain",
+        ":domain_service",
+        "//food/backend/src/foodapp/features/eating_plan:repository",
+        "//food/backend/src/foodapp/features/recipes:repository",
+    ],
+)
+
+python_library(
+    name = "view_service",
+    srcs = ["view_service.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":service",
+        ":views",
+        "//food/backend/src/foodapp/features/recipes:recipe_view_repository",
+    ],
+)
+
+python_library(
+    name = "views",
+    srcs = ["views.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core:base_model",
+        "//food/backend/src/foodapp/features/meal_slots:domain",
+        "//food/backend/src/foodapp/features/recipes:views",
+    ],
+)
+
+python_library(
+    name = "wiring",
+    srcs = ["wiring.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":domain_service",
+        ":service",
+        ":view_service",
+        "//food/backend/src/foodapp/features/eating_plan:wiring",
+        "//food/backend/src/foodapp/features/recipes:wiring",
+    ],
+)

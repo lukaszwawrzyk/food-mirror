@@ -1,0 +1,28 @@
+load("//tools/python:rules.bzl", "python_test")
+
+python_test(
+    name = "test_users",
+    srcs = ["test_users.py"],
+    imports = ["../.."],
+    deps = [
+        "//food/backend/src/foodapp/core/errors:error_response",
+        "//food/backend/src/foodapp/core/errors:http_status",
+        "//food/backend/src/foodapp/features/users:dtos",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)
+
+python_test(
+    name = "test_api_tokens",
+    srcs = ["test_api_tokens.py"],
+    imports = ["../.."],
+    deps = [
+        "//food/backend/src/foodapp/core/errors:http_status",
+        "//food/backend/src/foodapp/features/users:dtos",
+        "//food/backend/tests:conftest",
+        "//food/backend/tests/framework:api_client",
+        "@pip//pytest",
+    ],
+)

@@ -1,0 +1,93 @@
+load("//tools/python:rules.bzl", "python_library")
+
+python_library(
+    name = "domain",
+    srcs = ["domain.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "//food/backend/src/foodapp/core:base_model",
+        "//food/backend/src/foodapp/core:typed_uuid",
+        "@pip//pydantic",
+    ],
+)
+
+python_library(
+    name = "rows",
+    srcs = ["rows.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "@pip//sqlalchemy",
+        "@pip//sqlmodel",
+    ],
+)
+
+python_library(
+    name = "repository",
+    srcs = ["repository.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":domain",
+        ":rows",
+        "@pip//sqlalchemy",
+    ],
+)
+
+python_library(
+    name = "service",
+    srcs = ["service.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":domain",
+        ":repository",
+    ],
+)
+
+python_library(
+    name = "wiring",
+    srcs = ["wiring.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":repository",
+        ":service",
+        "@pip//sqlalchemy",
+    ],
+)
+
+python_library(
+    name = "api",
+    srcs = ["api.py"],
+    imports = ["../../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":domain",
+        ":wiring",
+        "//food/backend/src/foodapp/core:db",
+        "//food/backend/src/foodapp/core:query_models",
+        "//food/backend/src/foodapp/features/users:dependencies",
+        "@pip//fastapi",
+        "@pip//sqlalchemy",
+    ],
+)

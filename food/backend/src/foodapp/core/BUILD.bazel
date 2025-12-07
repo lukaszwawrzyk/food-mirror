@@ -1,0 +1,104 @@
+load("//tools/python:rules.bzl", "python_library")
+
+python_library(
+    name = "db",
+    srcs = ["db.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":settings",
+        "@pip//asyncpg",  # keep: needed at runtime for postgres
+        "@pip//fastapi",
+        "@pip//greenlet",  # keep: required by SQLAlchemy async greenlet_spawn
+        "@pip//sqlalchemy",
+    ],
+)
+
+python_library(
+    name = "base_model",
+    srcs = ["base_model.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = ["@pip//pydantic"],
+)
+
+python_library(
+    name = "settings",
+    srcs = ["settings.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "@pip//fastapi",
+        "@pip//pydantic_settings",
+    ],
+)
+
+python_library(
+    name = "typed_uuid",
+    srcs = ["typed_uuid.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        "@pip//pydantic",
+        "@pip//pydantic_core",
+    ],
+)
+
+python_library(
+    name = "logging",
+    srcs = ["logging.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [":settings"],
+)
+
+python_library(
+    name = "clock",
+    srcs = ["clock.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = ["@pip//fastapi"],
+)
+
+python_library(
+    name = "query_models",
+    srcs = ["query_models.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [
+        ":base_model",
+        "@pip//pydantic",
+    ],
+)
+
+python_library(
+    name = "image_models",
+    srcs = ["image_models.py"],
+    imports = ["../.."],
+    visibility = [
+        "//food/backend/src:__subpackages__",
+        "//food/backend/tests:__subpackages__",
+    ],
+    deps = [":base_model"],
+)

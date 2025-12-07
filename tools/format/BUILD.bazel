@@ -1,0 +1,18 @@
+load("@aspect_rules_lint//format:defs.bzl", "format_multirun")
+
+java_binary(
+    name = "scalafmt",
+    data = ["//:.scalafmt.conf"],
+    main_class = "org.scalafmt.cli.Cli",
+    runtime_deps = ["@maven//:org_scalameta_scalafmt_cli_2_13"],
+)
+
+format_multirun(
+    name = "format",
+    python = "@aspect_rules_lint//format:ruff",
+    scala = ":scalafmt",
+    shell = "@aspect_rules_lint//format:shfmt",
+    starlark = "@buildifier_prebuilt//:buildifier",
+    visibility = ["//:__subpackages__"],
+    yaml = "@aspect_rules_lint//format:yamlfmt",
+)
